@@ -1,0 +1,668 @@
+/* =========================================================
+   MindWell Web Theme
+   Reworked from mobile app styling into a full webpage layout
+   Keeps:
+   - soft pastel wellness palette
+   - rounded cards
+   - muted typography
+   - smooth shadows
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg-page: #f3efeb;
+  --bg-section: #f8f5f2;
+  --bg-surface: #ffffff;
+  --border-soft: #e7dfd7;
+  --border-input: #d9d6d1;
+
+  --brand-primary: #7ea98a;
+  --brand-primary-dark: #688f75;
+  --brand-primary-light: #dcebdd;
+
+  --text-main: #40556d;
+  --text-body: #667385;
+  --text-soft: #8a96a5;
+  --text-inverse: #ffffff;
+
+  --peach: #f7d1c6;
+  --blue: #cedaf4;
+  --yellow: #f3d98f;
+  --lavender: #ddd6eb;
+  --green-soft: #d7e6d8;
+  --warm-cream: #f5ebe0;
+
+  --shadow-soft: 0 12px 30px rgba(88, 86, 82, 0.08);
+  --shadow-card: 0 8px 22px rgba(88, 86, 82, 0.10);
+  --shadow-button: 0 6px 16px rgba(126, 169, 138, 0.25);
+
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+
+  --container: 1200px;
+  --transition: 180ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(circle at top left, rgba(255,255,255,0.65), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(194, 220, 198, 0.16), transparent 22%),
+    var(--bg-page);
+  color: var(--text-main);
+  font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* =========================================================
+   Layout
+   ========================================================= */
+
+.container {
+  width: min(var(--container), calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.section {
+  padding: 72px 0;
+}
+
+.section-sm {
+  padding: 48px 0;
+}
+
+.surface {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(230, 223, 214, 0.85);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* =========================================================
+   Typography
+   ========================================================= */
+
+.logo-text {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+}
+
+.heading-xl {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  margin: 0 0 16px;
+}
+
+.heading-lg {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin: 0 0 12px;
+}
+
+.heading-md {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0 0 10px;
+}
+
+.text-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  font-weight: 500;
+  color: var(--text-body);
+  margin: 0;
+}
+
+.text-muted {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.text-link {
+  color: var(--brand-primary-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  opacity: 0.85;
+}
+
+/* =========================================================
+   Header / Navbar
+   ========================================================= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(248, 245, 242, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(210, 204, 197, 0.65);
+}
+
+.navbar {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-body);
+  font-weight: 700;
+  transition: color var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--brand-primary-dark);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+
+.primary-btn,
+.secondary-btn,
+.pill-btn {
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--transition), filter var(--transition), box-shadow var(--transition);
+}
+
+.primary-btn {
+  background: linear-gradient(90deg, var(--brand-primary-dark) 0%, var(--brand-primary) 100%);
+  color: var(--text-inverse);
+  padding: 14px 26px;
+  font-size: 1rem;
+  box-shadow: var(--shadow-button);
+}
+
+.secondary-btn {
+  background: #ffffff;
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  padding: 14px 24px;
+  font-size: 1rem;
+}
+
+.pill-btn {
+  background: linear-gradient(90deg, var(--brand-primary-dark), var(--brand-primary));
+  color: white;
+  padding: 11px 22px;
+  font-size: 0.95rem;
+  box-shadow: 0 6px 14px rgba(126, 169, 138, 0.22);
+}
+
+.primary-btn:hover,
+.secondary-btn:hover,
+.pill-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+}
+
+/* =========================================================
+   Hero section
+   ========================================================= */
+
+.hero {
+  padding: 84px 0 56px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.hero-copy p {
+  max-width: 58ch;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-card {
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #faf7f4 0%, #f5f1ec 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -4%;
+  height: 180px;
+  background:
+    radial-gradient(100% 90% at 20% 100%, rgba(140, 189, 150, 0.26) 0%, transparent 58%),
+    radial-gradient(90% 80% at 45% 100%, rgba(173, 211, 177, 0.22) 0%, transparent 56%),
+    radial-gradient(75% 70% at 70% 100%, rgba(214, 232, 204, 0.28) 0%, transparent 58%);
+  pointer-events: none;
+}
+
+/* =========================================================
+   Cards / Content blocks
+   ========================================================= */
+
+.soft-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(230, 223, 214, 0.85);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.soft-card.warm::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -16px;
+  width: 180px;
+  height: 100px;
+  background:
+    radial-gradient(circle at 35% 40%, rgba(245, 205, 160, 0.28), transparent 42%),
+    radial-gradient(circle at 70% 80%, rgba(232, 177, 126, 0.22), transparent 50%);
+  border-radius: 50%;
+}
+
+.soft-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.soft-card p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+/* =========================================================
+   Mood section
+   ========================================================= */
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.mood-card {
+  min-height: 130px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--text-main);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+  text-align: center;
+  padding: 20px;
+}
+
+.mood-card.happy { background: #f5cdc3; }
+.mood-card.okay { background: #cfdaf5; }
+.mood-card.meh { background: #f5dd9d; }
+.mood-card.stressed { background: #dcd6ea; }
+
+.mood-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* =========================================================
+   Stats / Progress
+   ========================================================= */
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.progress-card {
+  min-height: 150px;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  box-shadow: var(--shadow-card);
+}
+
+.progress-card h4 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0.95;
+}
+
+.progress-card .metric {
+  font-size: 2.3rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.progress-card .metric-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.progress-card.meditation {
+  background: linear-gradient(135deg, #b9c9ea 0%, #9eb5de 100%);
+}
+
+.progress-card.streak {
+  background: linear-gradient(135deg, #efc09d 0%, #efb181 100%);
+}
+
+.progress-card.calm {
+  background: linear-gradient(135deg, #bfdcc5 0%, #9bc4a5 100%);
+}
+
+.progress-card.journal {
+  background: linear-gradient(135deg, #d8ccea 0%, #b6a8d4 100%);
+}
+
+.progress-card::after {
+  content: "";
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.14);
+}
+
+/* =========================================================
+   Media / resources
+   ========================================================= */
+
+.recommend-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.media-card {
+  min-height: 220px;
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(228, 220, 212, 0.8);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.media-card .art-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+}
+
+.media-card .content {
+  position: relative;
+  z-index: 2;
+  padding: 16px;
+}
+
+.media-card h4 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.media-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.art-meditation {
+  background:
+    linear-gradient(180deg, rgba(166, 223, 232, 0.75) 0%, rgba(214, 242, 239, 0.85) 100%),
+    radial-gradient(circle at 50% 75%, rgba(121, 170, 134, 0.28), transparent 38%);
+}
+
+.art-affirmation {
+  background:
+    linear-gradient(180deg, rgba(251, 234, 208, 0.9) 0%, rgba(246, 198, 150, 0.9) 100%),
+    radial-gradient(circle at 80% 20%, rgba(247, 199, 120, 0.35), transparent 22%);
+}
+
+.art-breathing {
+  background:
+    linear-gradient(180deg, rgba(218, 225, 245, 0.92) 0%, rgba(201, 215, 239, 0.92) 100%),
+    radial-gradient(circle at 30% 30%, rgba(145, 165, 209, 0.28), transparent 22%);
+}
+
+/* =========================================================
+   Forms
+   ========================================================= */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.input-group {
+  position: relative;
+}
+
+.input-field,
+.textarea-field,
+.select-field {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-input);
+  background: #fbfbfb;
+  padding: 16px 18px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.textarea-field {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.input-field::placeholder,
+.textarea-field::placeholder {
+  color: #97a2aa;
+  font-weight: 500;
+}
+
+.input-field:focus,
+.textarea-field:focus,
+.select-field:focus {
+  border-color: rgba(126, 169, 138, 0.65);
+  box-shadow: 0 0 0 4px rgba(126, 169, 138, 0.12);
+  background: #ffffff;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+.site-footer {
+  padding: 28px 0 42px;
+  border-top: 1px solid rgba(210, 204, 197, 0.65);
+  color: var(--text-soft);
+}
+
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   Utilities
+   ========================================================= */
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stack-sm > * + * { margin-top: 8px; }
+.stack-md > * + * { margin-top: 14px; }
+.stack-lg > * + * { margin-top: 20px; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .hero-grid,
+  .grid-2,
+  .grid-3,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .recommend-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mood-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 16px 0;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    padding: 56px 0 36px;
+  }
+
+  .section {
+    padding: 56px 0;
+  }
+
+  .progress-grid,
+  .recommend-grid,
+  .mood-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    width: min(100% - 20px, var(--container));
+  }
+}

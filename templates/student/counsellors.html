@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-student.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <div>
+                <h2 class="heading-lg">Available Counsellors</h2>
+                <p class="text-muted">Select a counsellor to book your session</p>
+            </div>
+
+            {% if counsellors %}
+            <div class="grid-3">
+                {% for counsellor in counsellors %}
+                    {% set workload = counsellor.current_load %}
+                    {% set capacity_percent = (workload / counsellor.max_daily_appointments * 100)|int %}
+
+                    <div class="soft-card {% if capacity_percent > 80 %}warm{% endif %}" style="height: 100%;">
+                        <div class="stack-md" style="height: 100%; justify-content: space-between; display: flex; flex-direction: column;">
+                            <div class="stack-md">
+                                <div>
+                                    <h3 class="heading-md" style="margin-bottom: 6px;">{{ counsellor.get_full_name() }}</h3>
+                                    <p class="text-muted">{{ counsellor.specialization or 'General Counselling' }}</p>
+                                </div>
+
+                                <div class="stack-sm">
+                                    <p class="text-body" style="margin: 0;">
+                                        <strong>Gender:</strong> {{ counsellor.gender|title if counsellor.gender else 'Not specified' }}
+                                    </p>
+
+                                    <div>
+                                        <p class="text-body" style="margin: 0 0 8px 0;">
+                                            <strong>Today's Availability:</strong>
+                                        </p>
+
+                                        <div style="background: rgba(231, 223, 215, 0.85); height: 20px; border-radius: 999px; overflow: hidden;">
+                                            <div
+                                                style="
+                                                    height: 100%;
+                                                    width: {{ capacity_percent }}%;
+                                                    display: flex;
+                                                    align-items: center;
+                                                    justify-content: center;
+                                                    font-size: 0.82rem;
+                                                    font-weight: 800;
+                                                    color: white;
+                                                    background: {% if capacity_percent > 80 %}linear-gradient(90deg, #f3d98f, #efcf72){% else %}linear-gradient(90deg, #7ea98a, #688f75){% endif %};
+                                                "
+                                            >
+                                                {{ workload }}/{{ counsellor.max_daily_appointments }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if capacity_percent > 80 %}
+                                <div class="soft-card" style="padding: 12px 14px; background: rgba(243, 217, 143, 0.35); border-color: rgba(243, 217, 143, 0.65);">
+                                    <p class="text-body" style="margin: 0; font-size: 0.92rem;">
+                                        Limited slots remaining today
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <a
+                                    href="{{ url_for('student.book_appointment', counsellor_id=counsellor.id) }}"
+                                    class="primary-btn"
+                                    style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                                >
+                                    Book Session
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="soft-card">
+                <p class="text-body" style="margin: 0;">
+                    No counsellors available at the moment. Please check back later.
+                </p>
+            </div>
+            {% endif %}
+
+            {% if full_counsellors %}
+            <div class="stack-md">
+                <div>
+                    <h3 class="heading-md">Fully Booked Today</h3>
+                    <p class="text-muted">These counsellors have reached their daily limit:</p>
+                </div>
+
+                <div class="grid-4">
+                    {% for counsellor in full_counsellors %}
+                    <div class="soft-card" style="background: rgba(248, 245, 242, 0.95);">
+                        <div class="stack-sm">
+                            <h4 class="heading-md" style="margin-bottom: 0;">{{ counsellor.get_full_name() }}</h4>
+
+                            <span
+                                style="
+                                    display: inline-block;
+                                    width: fit-content;
+                                    padding: 6px 12px;
+                                    border-radius: 999px;
+                                    font-size: 0.85rem;
+                                    font-weight: 700;
+                                    color: white;
+                                    background: linear-gradient(90deg, #e07a7a, #c65c5c);
+                                "
+                            >
+                                Fully Booked
+                            </span>
+
+                            <p class="text-muted" style="margin: 0;">Check back tomorrow</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+{% endblock %}

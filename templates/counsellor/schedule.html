@@ -1,0 +1,134 @@
+<!-- templates/counsellor/schedule.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <div class="row-between" style="flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h2 class="heading-lg">My Schedule</h2>
+                    <p class="text-muted">View upcoming and completed appointments.</p>
+                </div>
+
+                <a
+                    href="{{ url_for('counsellor.manage_availability') }}"
+                    class="primary-btn"
+                    style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                >
+                    Manage Availability
+                </a>
+            </div>
+
+            <div class="surface" style="padding: 28px;">
+                {% if appointments %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 760px;">
+                        <thead>
+                             <tr>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Date &amp; Time</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Student</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Type</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Status</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Actions</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appointments %}
+                            <tr {% if appt.is_emergency %}style="background: rgba(224, 122, 122, 0.10);"{% endif %}>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ appt.scheduled_time.strftime('%Y-%m-%d %H:%M') }}
+                                </td>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ appt.student.get_full_name() }}
+                                </td>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ appt.session_type|title }}
+                                </td>
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {% if appt.is_emergency %}
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: white;
+                                            background: linear-gradient(90deg, #e07a7a, #c65c5c);
+                                        "
+                                    >
+                                        EMERGENCY
+                                    </span>
+                                    {% else %}
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color:
+                                                {% if appt.status == 'completed' %}
+                                                    white;
+                                                {% elif appt.status == 'scheduled' %}
+                                                    white;
+                                                {% else %}
+                                                    white;
+                                                {% endif %};
+                                            background:
+                                                {% if appt.status == 'completed' %}
+                                                    linear-gradient(90deg, #7ea98a, #688f75);
+                                                {% elif appt.status == 'scheduled' %}
+                                                    linear-gradient(90deg, #9eb5de, #7f9bce);
+                                                {% else %}
+                                                    linear-gradient(90deg, #9aa5b1, #7f8a96);
+                                                {% endif %};
+                                        "
+                                    >
+                                        {{ appt.status|title }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {% if appt.status == 'scheduled' %}
+                                    <a
+                                        href="{{ url_for('counsellor.complete_session', appointment_id=appt.id) }}"
+                                        class="primary-btn"
+                                        style="padding: 8px 16px; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                                    >
+                                        Complete
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted" style="margin: 0;">No appointments scheduled for this period.</p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+<!-- templates/admin/audit_logs.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+            <div>
+                <h2 class="heading-lg">Audit Logs</h2>
+                <p class="text-muted">Review recorded system and user activity.</p>
+            </div>
+
+            <div class="surface" style="padding: 28px;">
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 760px;">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left; padding: 14px 16px; color: var(--text-main); font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Timestamp</th>
+                                <th style="text-align: left; padding: 14px 16px; color: var(--text-main); font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">User</th>
+                                <th style="text-align: left; padding: 14px 16px; color: var(--text-main); font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Action</th>
+                                <th style="text-align: left; padding: 14px 16px; color: var(--text-main); font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Entity</th>
+                                <th style="text-align: left; padding: 14px 16px; color: var(--text-main); font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">IP Address</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs.items %}
+                            <tr>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231, 223, 215, 0.7);">
+                                    {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                                </td>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231, 223, 215, 0.7);">
+                                    {{ log.user.get_full_name() if log.user else 'System' }}
+                                </td>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231, 223, 215, 0.7);">
+                                    {{ log.action }}
+                                </td>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231, 223, 215, 0.7);">
+                                    {{ log.entity_type }} {{ log.entity_id or '' }}
+                                </td>
+                                <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231, 223, 215, 0.7);">
+                                    {{ log.ip_address or 'N/A' }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if logs.has_prev or logs.has_next %}
+                <nav style="margin-top: 24px;">
+                    <div class="row-between" style="gap: 12px; flex-wrap: wrap;">
+                        <div></div>
+                        <div class="row" style="gap: 12px; flex-wrap: wrap;">
+                            {% if logs.has_prev %}
+                            <a
+                                href="{{ url_for('admin.view_audit_logs', page=logs.prev_num) }}"
+                                class="secondary-btn"
+                                style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Previous
+                            </a>
+                            {% endif %}
+
+                            {% if logs.has_next %}
+                            <a
+                                href="{{ url_for('admin.view_audit_logs', page=logs.next_num) }}"
+                                class="primary-btn"
+                                style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Next
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

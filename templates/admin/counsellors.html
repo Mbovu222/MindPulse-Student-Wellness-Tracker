@@ -1,0 +1,112 @@
+<!-- templates/admin/counsellors.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <!-- Header -->
+            <div class="row-between" style="flex-wrap: wrap; gap: 16px;">
+                <h2 class="heading-lg">Manage Counsellors</h2>
+                <a href="{{ url_for('admin.add_counsellor') }}" class="primary-btn" style="text-decoration: none;">
+                    Add New Counsellor
+                </a>
+            </div>
+
+            <!-- Table -->
+            <div class="surface" style="padding: 28px;">
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 820px;">
+                        <thead>
+                             <tr>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Employee #</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Name</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Email</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Specialization</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Status</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Actions</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for counsellor in counsellors %}
+                            <tr>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ counsellor.employee_number }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ counsellor.get_full_name() }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ counsellor.email }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ counsellor.specialization or 'General' }}
+                                </td>
+
+                                <!-- Status -->
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: white;
+                                            background:
+                                                {% if counsellor.is_available %}
+                                                    linear-gradient(90deg, #7ea98a, #688f75);
+                                                {% else %}
+                                                    linear-gradient(90deg, #9aa5b1, #7f8a96);
+                                                {% endif %};
+                                        "
+                                    >
+                                        {{ 'Available' if counsellor.is_available else 'Unavailable' }}
+                                    </span>
+                                </td>
+
+                                <!-- Actions -->
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.reset_password', user_id=counsellor.id) }}"
+                                        style="margin: 0;"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button
+                                            type="submit"
+                                            class="secondary-btn"
+                                            style="padding: 8px 16px; font-size: 0.9rem;"
+                                        >
+                                            Reset Password
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

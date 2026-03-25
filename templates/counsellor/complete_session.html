@@ -1,0 +1,129 @@
+<!-- templates/counsellor/complete_session.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div style="max-width: 820px; margin: 0 auto;">
+            <div class="surface" style="padding: 32px;">
+                <div class="stack-lg">
+
+                    <div>
+                        <h2 class="heading-lg">Complete Session</h2>
+                        <p class="text-muted">Record the outcome of the appointment below.</p>
+                    </div>
+
+                    <div class="soft-card warm">
+                        <div class="stack-sm">
+                            <p class="text-body"><strong>Student:</strong> {{ appointment.student.get_full_name() }}</p>
+                            <p class="text-body"><strong>Time:</strong> {{ appointment.scheduled_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p class="text-body"><strong>Type:</strong> {{ appointment.session_type|title }}</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" class="stack-lg">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="input-group">
+                            <label class="text-body" for="notes" style="display: block; margin-bottom: 8px;">
+                                Session Notes (General only - no confidential mental health data)
+                            </label>
+                            <textarea
+                                id="notes"
+                                name="notes"
+                                class="textarea-field"
+                                rows="3"
+                                placeholder="General observations, attendance, etc."
+                            ></textarea>
+                            <p class="text-muted" style="margin-top: 8px;">
+                                Do not include diagnostic information or sensitive mental health details.
+                            </p>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="text-body" for="therapy_type" style="display: block; margin-bottom: 8px;">
+                                Therapy Type
+                            </label>
+                            <select name="therapy_type" id="therapy_type" class="select-field" required>
+                                <option value="occasional">Occasional/As-needed</option>
+                                <option value="recurring">Recurring/Scheduled</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group" id="recurringOptions" style="display:none;">
+                            <label class="text-body" for="frequency" style="display: block; margin-bottom: 8px;">
+                                Recurrence
+                            </label>
+                            <select name="frequency" id="frequency" class="select-field">
+                                <option value="weekly">Weekly</option>
+                                <option value="biweekly">Bi-weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="text-body" for="risk_level" style="display: block; margin-bottom: 8px;">
+                                Risk Assessment
+                            </label>
+                            <select name="risk_level" id="risk_level" class="select-field">
+                                <option value="none">No Concerns</option>
+                                <option value="low">Low Risk</option>
+                                <option value="medium">Medium Risk</option>
+                                <option value="high">High Risk</option>
+                                <option value="critical">Critical Risk</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group" id="riskReason" style="display:none;">
+                            <label class="text-body" for="risk_reason" style="display: block; margin-bottom: 8px;">
+                                Risk Reason
+                            </label>
+                            <textarea
+                                id="risk_reason"
+                                name="risk_reason"
+                                class="textarea-field"
+                                rows="2"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="primary-btn" style="width: 100%;">
+                            Complete Session
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelector('select[name="therapy_type"]').addEventListener('change', function() {
+    document.getElementById('recurringOptions').style.display =
+        this.value === 'recurring' ? 'block' : 'none';
+});
+
+document.querySelector('select[name="risk_level"]').addEventListener('change', function() {
+    document.getElementById('riskReason').style.display =
+        this.value !== 'none' ? 'block' : 'none';
+});
+</script>
+{% endblock %}

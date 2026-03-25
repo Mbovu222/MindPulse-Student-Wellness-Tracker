@@ -1,0 +1,161 @@
+<!-- templates/admin/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Wellness Tracker{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+            <div>
+                <h2 class="heading-lg">Administrator Dashboard</h2>
+                <p class="text-muted">Overview of students, counsellors, appointments, and system activity.</p>
+            </div>
+
+            <div class="progress-grid">
+                <div class="progress-card meditation">
+                    <h4>Total Students</h4>
+                    <div class="metric">{{ total_students }}</div>
+                    <div class="metric-label">Registered students</div>
+                </div>
+
+                <div class="progress-card calm">
+                    <h4>Total Counsellors</h4>
+                    <div class="metric">{{ total_counsellors }}</div>
+                    <div class="metric-label">Active counsellors</div>
+                </div>
+
+                <div class="progress-card journal">
+                    <h4>Today's Appointments</h4>
+                    <div class="metric">{{ total_appointments_today }}</div>
+                    <div class="metric-label">Scheduled for today</div>
+                </div>
+
+                <div class="soft-card warm" style="min-height: 150px; display: flex; flex-direction: column; justify-content: center;">
+                    <div class="stack-md">
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>Common admin tasks.</p>
+                        </div>
+                        <div class="stack-sm">
+                            <a
+                                href="{{ url_for('admin.add_counsellor') }}"
+                                class="secondary-btn"
+                                style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Add Counsellor
+                            </a>
+                            <a
+                                href="{{ url_for('admin.book_for_student') }}"
+                                class="primary-btn"
+                                style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Book Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+                <div class="surface" style="padding: 28px;">
+                    <div class="stack-md">
+                        <div>
+                            <h3 class="heading-md">Recent Audit Logs</h3>
+                        </div>
+
+                        <div style="max-height: 400px; overflow-y: auto; overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; min-width: 560px;">
+                                <thead>
+                                     <tr>
+                                        <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Time</th>
+                                        <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">User</th>
+                                        <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Action</th>
+                                        <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Details</th>
+                                     </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in audit_logs %}
+                                    <tr>
+                                        <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                            {{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                                        </td>
+                                        <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                            {{ log.user.get_full_name() if log.user else 'System' }}
+                                        </td>
+                                        <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                            {{ log.action }}
+                                        </td>
+                                        <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                            {{ log.entity_type or '' }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="surface" style="padding: 28px;">
+                    <div class="stack-md">
+                        <div>
+                            <h3 class="heading-md">System Status</h3>
+                        </div>
+
+                        <div class="stack-sm">
+                            <a
+                                href="{{ url_for('admin.view_audit_logs') }}"
+                                class="soft-card"
+                                style="text-decoration: none; display: block; padding: 18px 20px;"
+                            >
+                                <span class="text-body" style="font-weight: 800;">View All Audit Logs</span>
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.view_consent_logs') }}"
+                                class="soft-card"
+                                style="text-decoration: none; display: block; padding: 18px 20px;"
+                            >
+                                <span class="text-body" style="font-weight: 800;">View Consent Logs</span>
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.manage_students') }}"
+                                class="soft-card"
+                                style="text-decoration: none; display: block; padding: 18px 20px;"
+                            >
+                                <span class="text-body" style="font-weight: 800;">Manage Students</span>
+                            </a>
+
+                            <a
+                                href="{{ url_for('admin.manage_counsellors') }}"
+                                class="soft-card"
+                                style="text-decoration: none; display: block; padding: 18px 20px;"
+                            >
+                                <span class="text-body" style="font-weight: 800;">Manage Counsellors</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+<!-- templates/admin/students.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+            <div>
+                <h2 class="heading-lg">Manage Students</h2>
+                <p class="text-muted">Review student details, counsellor assignments, and consent status.</p>
+            </div>
+
+            <div class="surface" style="padding: 28px;">
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 920px;">
+                        <thead>
+                             <tr>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Student Number</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Name</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Email</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Primary Counsellor</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Consent Status</th>
+                                <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Actions</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ student.student_number }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ student.get_full_name() }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ student.email }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ student.primary_counsellor.get_full_name() if student.primary_counsellor else 'Not assigned' }}
+                                </td>
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {% if student.has_consent() %}
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: white;
+                                            background: linear-gradient(90deg, #7ea98a, #688f75);
+                                        "
+                                    >
+                                        Consented
+                                    </span>
+                                    {% else %}
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: var(--text-main);
+                                            background: linear-gradient(90deg, #f3d98f, #efcf72);
+                                        "
+                                    >
+                                        No Consent
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    <form method="POST" action="{{ url_for('admin.reset_password', user_id=student.id) }}" style="margin: 0;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button
+                                            type="submit"
+                                            class="secondary-btn"
+                                            style="padding: 8px 16px; font-size: 0.9rem;"
+                                        >
+                                            Reset Password
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

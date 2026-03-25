@@ -1,0 +1,88 @@
+<!-- templates/auth/consent.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card, .auth-form-container,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div style="max-width: 820px; margin: 0 auto;">
+            <div class="surface" style="padding: 32px;">
+                <div class="stack-lg">
+
+                    <div>
+                        <h2 class="heading-lg">POPIA Consent Required</h2>
+                        <p class="text-muted">Please review and provide your consent to continue.</p>
+                    </div>
+
+                    <div class="soft-card warm">
+                        <div class="stack-sm">
+                            <h3>Protection of Personal Information Act (POPIA) Consent</h3>
+                            <p class="text-body">
+                                Before we can provide mental wellness tracking services, we need your consent to process your personal information.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="soft-card" style="max-height: 320px; overflow-y: auto;">
+                        <div class="stack-md text-body">
+                            <div>
+                                <h4 class="heading-md">1. Information We Collect</h4>
+                                <p>We collect your contact details, appointment history, and session preferences to provide counselling services.</p>
+                            </div>
+                            <div>
+                                <h4 class="heading-md">2. How We Use Your Information</h4>
+                                <ul style="margin: 0; padding-left: 18px;">
+                                    <li>Schedule and manage appointments</li>
+                                    <li>Maintain your counselling history</li>
+                                    <li>Ensure continuity of care</li>
+                                    <li>Generate anonymous statistical reports</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="heading-md">3. Your Rights</h4>
+                                <p>You have the right to access, correct, or delete your personal information. You may withdraw consent at any time.</p>
+                            </div>
+                            <div>
+                                <h4 class="heading-md">4. Data Security</h4>
+                                <p>Your data is encrypted and stored securely. Session notes and confidential mental health data are not accessible to administrators.</p>
+                            </div>
+                            <div>
+                                <h4 class="heading-md">5. Limitations Without Consent</h4>
+                                <p>If you decline consent, you may still request manual counselling appointments, but automated tracking and history will not be available.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.consent') }}" class="stack-md">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" name="consent" value="accept" class="primary-btn" style="width: 100%;">
+                            I Accept - Enable Full Services
+                        </button>
+
+                        <button type="submit" name="consent" value="decline" class="secondary-btn" style="width: 100%;">
+                            I Decline - Limited Services Only
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

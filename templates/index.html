@@ -1,0 +1,103 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card, .auth-form-container,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg" style="text-align: center; max-width: 900px; margin: 0 auto;">
+
+            <!-- Hero -->
+            <div class="stack-md">
+                <h1 class="heading-lg" style="font-size: 2.5rem;">
+                    Mind Pulse
+                </h1>
+
+                <p class="text-muted" style="font-size: 1.1rem;">
+                    Student Mental Wellness Tracker, A secure, POPIA-compliant platform for managing student mental health support services.
+                </p>
+
+                {% if not current_user.is_authenticated %}
+                <div class="row" style="justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 12px;">
+                    <a
+                        href="{{ url_for('auth.login') }}"
+                        class="primary-btn"
+                        style="padding: 12px 24px; text-decoration: none;"
+                    >
+                        Login
+                    </a>
+
+                    <a
+                        href="{{ url_for('auth.register') }}"
+                        class="secondary-btn"
+                        style="padding: 12px 24px; text-decoration: none;"
+                    >
+                        Register as Student
+                    </a>
+                </div>
+                {% else %}
+                <div class="soft-card" style="margin-top: 12px;">
+                    <p class="text-body" style="margin: 0;">
+                        Welcome back, {{ current_user.get_full_name() }}!
+                        <a
+                            href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'counsellor.dashboard' if current_user.role == 'counsellor' else 'admin.dashboard') }}"
+                            class="text-link"
+                        >
+                            Go to your dashboard
+                        </a>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Feature Cards -->
+            <div class="grid-3" style="margin-top: 32px; text-align: left;">
+
+                <div class="soft-card">
+                    <div class="stack-sm">
+                        <h3 class="heading-md">For Students</h3>
+                        <p class="text-body">
+                            Book appointments, manage your counselling sessions, and access emergency support when you need it most.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div class="stack-sm">
+                        <h3 class="heading-md">For Counsellors</h3>
+                        <p class="text-body">
+                            Manage your schedule, track student progress, and coordinate care with a complete view of your appointments.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div class="stack-sm">
+                        <h3 class="heading-md">For Administrators</h3>
+                        <p class="text-body">
+                            Oversee operations, manage users, and ensure compliance while maintaining student privacy.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

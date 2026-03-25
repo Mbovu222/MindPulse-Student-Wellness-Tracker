@@ -1,0 +1,10 @@
+| Data Type        | Stored In            | Details                                            |
+| ---------------- | -------------------- | -------------------------------------------------- |
+| **Users**        | `users` table        | Email, password (hashed), names, role              |
+| **Students**     | `students` table     | Student number, consent status, primary counsellor |
+| **Counsellors**  | `counsellors` table  | Employee number, availability, capacity            |
+| **Appointments** | `appointments` table | Date/time, type, status, location                  |
+| **Consent Logs** | `consent_logs` table | POPIA consent history with timestamps              |
+| **Audit Logs**   | `audit_logs` table   | Who did what and when                              |
+| **Risk Flags**   | `risk_flags` table   | Student risk levels and reasons                    |
+| **Ratings**      | `ratings` table      | Counsellor ratings from students                   |

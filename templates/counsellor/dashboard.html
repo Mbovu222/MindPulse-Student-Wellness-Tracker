@@ -1,0 +1,237 @@
+<!-- templates/counsellor/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Counsellor Dashboard - Wellness Tracker{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <!-- Header -->
+            <div class="row-between" style="flex-wrap: wrap; gap: 16px;">
+                <h2 class="heading-lg">Welcome, Dr. {{ current_user.last_name }}</h2>
+
+                <button class="secondary-btn" onclick="toggleAvailability()">
+                    Mark as {{ 'Unavailable' if current_user.is_available else 'Available' }}
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="progress-grid">
+
+                <!-- Workload -->
+                <div class="progress-card meditation">
+                    <h4>Today's Workload</h4>
+                    <div class="metric">{{ workload }}/{{ max_capacity }}</div>
+                    <div class="metric-label">{{ workload }} appointments scheduled</div>
+
+                    <div style="margin-top: 12px; background: rgba(255,255,255,0.3); height: 8px; border-radius: 999px; overflow: hidden;">
+                        <div
+                            style="
+                                height: 100%;
+                                width: {{ capacity_percentage }}%;
+                                background:
+                                    {% if capacity_percentage > 80 %}
+                                        #e07a7a;
+                                    {% elif capacity_percentage > 60 %}
+                                        #f3d98f;
+                                    {% else %}
+                                        #7ea98a;
+                                    {% endif %}
+                            "
+                        ></div>
+                    </div>
+                </div>
+
+                <!-- Risk Flags -->
+                <div class="progress-card journal">
+                    <h4>Active Risk Flags</h4>
+                    <div class="metric">{{ flagged_students|length }}</div>
+                    <div class="metric-label">
+                        <a href="{{ url_for('counsellor.assigned_students') }}" class="text-link">
+                            View flagged students
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Assigned Students -->
+                <div class="progress-card calm">
+                    <h4>Assigned Students</h4>
+                    <div class="metric">{{ current_user.assigned_students|length }}</div>
+                    <div class="metric-label">
+                        <a href="{{ url_for('counsellor.assigned_students') }}" class="text-link">
+                            View all
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Ratings -->
+            <div class="grid-2">
+                <div class="surface" style="padding: 28px;">
+                    <div class="stack-md">
+                        <h3 class="heading-md">Ratings & Feedback</h3>
+
+                        {% if avg_rating %}
+                        <div>
+                            <h2 class="heading-lg">{{ avg_rating }}/5 ⭐</h2>
+                            <p class="text-muted">Average Rating</p>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No ratings yet.</p>
+                        {% endif %}
+
+                        {% if ratings %}
+                        <div class="stack-sm">
+                            {% for r in ratings %}
+                            <div class="soft-card">
+                                <strong>{{ r.rating }}/5 ⭐</strong>
+                                <p class="text-body">{{ r.feedback or 'No feedback provided' }}</p>
+                                <p class="text-muted">
+                                    {{ 'Anonymous' if r.is_anonymous else 'Student #' ~ r.student_id }}
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule + Flags -->
+            <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+
+                <!-- Schedule -->
+                <div class="surface" style="padding: 28px;">
+                    <div class="stack-md">
+                        <h3 class="heading-md">Today's Schedule</h3>
+
+                        {% if appointments %}
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                                <thead>
+                                     <tr>
+                                        <th style="padding: 12px;">Time</th>
+                                        <th style="padding: 12px;">Student</th>
+                                        <th style="padding: 12px;">Type</th>
+                                        <th style="padding: 12px;">Status</th>
+                                        <th style="padding: 12px;">Action</th>
+                                     </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appt in appointments %}
+                                    <tr style="{% if appt.is_emergency %}background: #ffe5e5;{% endif %}">
+                                        <td style="padding: 12px;">{{ appt.scheduled_time.strftime('%H:%M') }}</td>
+                                        <td style="padding: 12px;">{{ appt.student.get_full_name() }}</td>
+                                        <td style="padding: 12px;">{{ appt.session_type|title }}</td>
+
+                                        <td style="padding: 12px;">
+                                            {% if appt.is_emergency %}
+                                            <span style="color: #c65c5c; font-weight: 700;">EMERGENCY</span>
+                                            {% else %}
+                                            <span class="text-body">{{ appt.status|title }}</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td style="padding: 12px;">
+                                            {% if appt.status == 'scheduled' %}
+                                            <a
+                                                href="{{ url_for('counsellor.complete_session', appointment_id=appt.id) }}"
+                                                class="primary-btn"
+                                                style="padding: 8px 14px; font-size: 0.85rem; text-decoration: none;"
+                                            >
+                                                Complete
+                                            </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No appointments scheduled for today.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Flagged Students -->
+                <div class="surface" style="padding: 28px;">
+                    <div class="stack-md">
+                        <h3 class="heading-md">Flagged Students</h3>
+
+                        {% if flagged_students %}
+                        <div class="stack-sm">
+                            {% for flag in flagged_students %}
+                            <div class="soft-card row-between">
+                                <span class="text-body">{{ flag.student.get_full_name() }}</span>
+
+                                <span
+                                    style="
+                                        padding: 6px 12px;
+                                        border-radius: 999px;
+                                        font-size: 0.85rem;
+                                        font-weight: 700;
+                                        color: white;
+                                        background:
+                                            {% if flag.risk_level == 'critical' %}
+                                                #c65c5c;
+                                            {% elif flag.risk_level == 'high' %}
+                                                #f3d98f;
+                                            {% else %}
+                                                #9eb5de;
+                                            {% endif %}
+                                    "
+                                >
+                                    {{ flag.risk_level|title }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No active risk flags.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAvailability() {
+    fetch('/counsellor/api/toggle-availability', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        location.reload();
+    });
+}
+</script>
+{% endblock %}

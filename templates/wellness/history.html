@@ -1,0 +1,169 @@
+<!-- templates/wellness/history.html -->
+{% extends "base.html" %}
+
+{% block title %}Wellness History - Wellness Tracker{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <div class="row-between" style="flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h2 class="heading-lg">Your Wellness History</h2>
+                    <p class="text-muted">Review recent wellness logs and trends over time.</p>
+                </div>
+
+                <a
+                    href="{{ url_for('wellness.log_wellness') }}"
+                    class="primary-btn"
+                    style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                >
+                    Log Today's Wellness
+                </a>
+            </div>
+
+            {% if latest %}
+
+            <div class="progress-grid">
+                <div class="progress-card meditation">
+                    <h4>Latest Wellness Score</h4>
+                    <div class="metric">{{ latest.calculate_wellness_score() }}/100</div>
+                    <div class="metric-label">Logged {{ latest.log_date.strftime('%Y-%m-%d') }}</div>
+                </div>
+
+                <div class="progress-card calm">
+                    <h4>7-Day Average</h4>
+                    <div class="metric">{{ avg_score if avg_score else 'N/A' }}/100</div>
+                    <div class="metric-label">Based on last 7 days</div>
+                </div>
+
+                <div class="progress-card {% if latest.mood >= 4 %}calm{% elif latest.mood >= 3 %}streak{% else %}journal{% endif %}">
+                    <h4>Current Mood</h4>
+                    <div class="metric">{{ latest.mood }}/5</div>
+                    <div class="metric-label">Today's rating</div>
+                </div>
+            </div>
+
+            <div class="surface" style="padding: 28px;">
+                <div class="stack-md">
+                    <h3 class="heading-md">Recent Logs</h3>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; min-width: 720px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Date</th>
+                                    <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Score</th>
+                                    <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Mood</th>
+                                    <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Stress</th>
+                                    <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Sleep</th>
+                                    <th style="text-align: left; padding: 14px 16px; font-weight: 800; border-bottom: 1px solid var(--border-soft);">Pressure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                <tr
+                                    style="
+                                        {% if log.calculate_wellness_score() < 50 %}
+                                            background: rgba(224, 122, 122, 0.12);
+                                        {% elif log.calculate_wellness_score() < 70 %}
+                                            background: rgba(243, 217, 143, 0.18);
+                                        {% endif %}
+                                    "
+                                >
+                                    <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                        {{ log.log_date.strftime('%Y-%m-%d') }}
+                                    </td>
+                                    <td style="padding: 14px 16px; color: var(--text-main); font-weight: 800; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                        {{ log.calculate_wellness_score() }}
+                                    </td>
+                                    <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                        {{ log.mood }}/5
+                                    </td>
+                                    <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                        {{ log.stress_level }}/5
+                                    </td>
+                                    <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                        {{ log.sleep_hours }}h ({{ log.sleep_quality }}/5)
+                                    </td>
+                                    <td style="padding: 14px 16px; color: var(--text-body); font-weight: 600; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                        {{ log.academic_pressure }}/5
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="surface" style="padding: 28px;">
+                <div class="stack-md">
+                    <h3 class="heading-md">Wellness Trend (Last 7 Days)</h3>
+                    <canvas id="wellnessChart" height="100"></canvas>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="soft-card">
+                <div class="stack-md">
+                    <div>
+                        <h3 class="heading-md">No Wellness Logs Yet</h3>
+                        <p class="text-body">Start tracking your wellness by submitting your first daily check-in.</p>
+                    </div>
+
+                    <div>
+                        <a
+                            href="{{ url_for('wellness.log_wellness') }}"
+                            class="primary-btn"
+                            style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                        >
+                            Log Wellness
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+fetch('/wellness/api/trend?days=7')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('wellnessChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.dates,
+                datasets: [{
+                    label: 'Wellness Score',
+                    data: data.scores,
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }, {
+                    label: 'Mood',
+                    data: data.moods.map(m => m * 20), // Scale to 0-100
+                    borderColor: 'rgb(255, 99, 132)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+<!-- templates/admin/consent_logs.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+            <div>
+                <h2 class="heading-lg">POPIA Consent Logs</h2>
+                <p class="text-muted">Track consent activity for students.</p>
+            </div>
+
+            <div class="surface" style="padding: 28px;">
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                        <thead>
+                             <tr>
+                                <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">
+                                    Timestamp
+                                </th>
+                                <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">
+                                    Student
+                                </th>
+                                <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">
+                                    Action
+                                </th>
+                                <th style="text-align: left; padding: 14px 16px; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border-soft);">
+                                    IP Address
+                                </th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ log.student.get_full_name() if log.student else 'Unknown' }}
+                                </td>
+                                <td style="padding: 14px 16px; border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: white;
+                                            background:
+                                                {% if log.action == 'granted' %}
+                                                    linear-gradient(90deg, #7ea98a, #688f75);
+                                                {% elif log.action == 'withdrawn' %}
+                                                    linear-gradient(90deg, #e07a7a, #c65c5c);
+                                                {% else %}
+                                                    linear-gradient(90deg, #9aa5b1, #7f8a96);
+                                                {% endif %};
+                                        "
+                                    >
+                                        {{ log.action|title }}
+                                    </span>
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: var(--text-body); border-bottom: 1px solid rgba(231,223,215,0.7);">
+                                    {{ log.ip_address or 'N/A' }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

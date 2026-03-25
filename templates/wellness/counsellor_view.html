@@ -1,0 +1,181 @@
+<!-- templates/wellness/counsellor_view.html -->
+{% extends "base.html" %}
+
+{% block title %}Student Wellness - {{ student.get_full_name() }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <!-- Header -->
+            <div class="row-between" style="flex-wrap: wrap; gap: 16px;">
+                <h2 class="heading-lg">Wellness Data: {{ student.get_full_name() }}</h2>
+                <a href="{{ url_for('counsellor.assigned_students') }}" class="secondary-btn" style="text-decoration:none;">
+                    Back to Students
+                </a>
+            </div>
+
+            {% if latest %}
+
+            <!-- Stats -->
+            <div class="progress-grid">
+                <div class="progress-card meditation">
+                    <h4>Latest Score</h4>
+                    <div class="metric">{{ latest.calculate_wellness_score() }}/100</div>
+                </div>
+
+                <div class="progress-card calm">
+                    <h4>7-Day Average</h4>
+                    <div class="metric">{{ avg_score if avg_score else 'N/A' }}</div>
+                </div>
+
+                <div class="progress-card {% if latest.mood >= 4 %}calm{% elif latest.mood >= 3 %}streak{% else %}journal{% endif %}">
+                    <h4>Current Mood</h4>
+                    <div class="metric">{{ latest.mood }}/5</div>
+                </div>
+
+                <div class="progress-card {% if latest.stress_level <= 2 %}calm{% elif latest.stress_level <= 3 %}streak{% else %}journal{% endif %}">
+                    <h4>Stress Level</h4>
+                    <div class="metric">{{ latest.stress_level }}/5</div>
+                </div>
+            </div>
+
+            <!-- Risk -->
+            {% if latest.get_risk_indicators() %}
+            <div class="soft-card" style="border-color:#e07a7a; background: rgba(224,122,122,0.1);">
+                <div class="stack-md">
+                    <h3 class="heading-md" style="color:#c65c5c;">⚠️ Risk Indicators Detected</h3>
+
+                    <ul class="text-body" style="margin:0; padding-left:18px;">
+                        {% for indicator in latest.get_risk_indicators() %}
+                        <li>{{ indicator }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    <form method="POST" action="{{ url_for('counsellor.flag_student', student_id=student.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="risk_level" value="medium">
+                        <input type="hidden" name="reason" value="Auto-detected from wellness log: {{ ', '.join(latest.get_risk_indicators()) }}">
+
+                        <button type="submit" class="primary-btn" style="background:linear-gradient(90deg,#e07a7a,#c65c5c);">
+                            Flag This Student
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Chart -->
+            <div class="surface" style="padding: 28px;">
+                <h3 class="heading-md">Wellness Trend</h3>
+
+                {% if trend_data|length >= 2 %}
+                    <canvas id="wellnessChart" height="100"></canvas>
+                {% else %}
+                    <div class="soft-card">
+                        <p class="text-body">
+                            Not enough wellness entries yet to show a trend graph. At least 2 logs are needed.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Table -->
+            <div class="surface" style="padding: 28px;">
+                <h3 class="heading-md">Detailed History</h3>
+
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse: collapse; min-width:720px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:12px;">Date</th>
+                                <th style="padding:12px;">Score</th>
+                                <th style="padding:12px;">Mood</th>
+                                <th style="padding:12px;">Stress</th>
+                                <th style="padding:12px;">Sleep</th>
+                                <th style="padding:12px;">Pressure</th>
+                                <th style="padding:12px;">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr style="
+                                {% if log.calculate_wellness_score() < 50 %}
+                                    background: rgba(224,122,122,0.12);
+                                {% elif log.calculate_wellness_score() < 70 %}
+                                    background: rgba(243,217,143,0.18);
+                                {% endif %}
+                            ">
+                                <td style="padding:12px;">{{ log.log_date.strftime('%Y-%m-%d') }}</td>
+                                <td style="padding:12px;"><strong>{{ log.calculate_wellness_score() }}</strong></td>
+                                <td style="padding:12px;">{{ log.mood }}/5</td>
+                                <td style="padding:12px;">{{ log.stress_level }}/5</td>
+                                <td style="padding:12px;">{{ log.sleep_hours }}h ({{ log.sleep_quality }}/5)</td>
+                                <td style="padding:12px;">{{ log.academic_pressure }}/5</td>
+                                <td style="padding:12px;"><small>{{ log.notes or '-' }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="soft-card">
+                <h3 class="heading-md">No Wellness Data</h3>
+                <p class="text-body">This student has not submitted any wellness logs yet.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const trendData = {{ trend_data|tojson }};
+const chartCanvas = document.getElementById('wellnessChart');
+
+if (chartCanvas && trendData.length >= 2) {
+    const ctx = chartCanvas.getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trendData.map(d => d.date),
+            datasets: [
+                {
+                    label: 'Wellness Score',
+                    data: trendData.map(d => d.score),
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.15)',
+                    tension: 0.3,
+                    fill: false
+                },
+                {
+                    label: 'Mood (x20)',
+                    data: trendData.map(d => d.mood * 20),
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.15)',
+                    tension: 0.3,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

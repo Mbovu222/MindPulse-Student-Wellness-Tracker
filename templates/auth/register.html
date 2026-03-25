@@ -1,0 +1,111 @@
+<!-- templates/auth/register.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div style="max-width: 620px; margin: 0 auto;">
+            <div class="surface" style="padding: 32px;">
+                <div class="stack-lg">
+
+                    <div>
+                        <h2 class="heading-lg">Student Registration</h2>
+                        <p class="text-muted">Create your account to access the wellness platform.</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" class="stack-md">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="first_name" class="text-body" style="display: block; margin-bottom: 8px;">
+                                    First Name
+                                </label>
+                                <input type="text" id="first_name" name="first_name" class="input-field" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="last_name" class="text-body" style="display: block; margin-bottom: 8px;">
+                                    Last Name
+                                </label>
+                                <input type="text" id="last_name" name="last_name" class="input-field" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="email" class="text-body" style="display: block; margin-bottom: 8px;">
+                                Email address
+                            </label>
+                            <input type="email" id="email" name="email" class="input-field" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="student_number" class="text-body" style="display: block; margin-bottom: 8px;">
+                                Student Number
+                            </label>
+                            <input type="text" id="student_number" name="student_number" class="input-field" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="password" class="text-body" style="display: block; margin-bottom: 8px;">
+                                Password
+                            </label>
+                            <input type="password" id="password" name="password" class="input-field" required minlength="8">
+                            <p class="text-muted" style="margin-top: 8px;">Must be at least 8 characters long.</p>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="confirm_password" class="text-body" style="display: block; margin-bottom: 8px;">
+                                Confirm Password
+                            </label>
+                            <input type="password" id="confirm_password" name="confirm_password" class="input-field" required>
+                        </div>
+
+                        <button type="submit" class="primary-btn" style="width: 100%;">
+                            Register
+                        </button>
+                    </form>
+
+                    <div style="text-align: center;">
+                        <p class="text-muted" style="margin: 0;">
+                            Already have an account?
+                            <a href="{{ url_for('auth.login') }}" class="text-link">Login here</a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm_password').value;
+
+    if (password !== confirm) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+    }
+});
+</script>
+{% endblock %}

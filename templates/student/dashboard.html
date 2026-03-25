@@ -1,0 +1,278 @@
+<!-- templates/student/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Wellness Tracker{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-student.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div class="stack-lg">
+
+            <div>
+                <h2 class="heading-lg">Welcome, {{ student.get_full_name() }}</h2>
+
+                {% if not student.has_consent() %}
+                <div class="soft-card warm">
+                    <p class="text-body">
+                        <strong>Limited Access:</strong> You have not provided POPIA consent.
+                        <a href="{{ url_for('auth.consent') }}" class="text-link">Provide consent</a>
+                        to access all features.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="grid-2 student-dashboard-grid" style="grid-template-columns: 2fr 1fr; align-items: start;">
+
+                <!-- LEFT -->
+                <div class="surface" style="padding: 28px;">
+                    <div class="stack-md">
+
+                        <div class="row-between" style="gap: 16px; flex-wrap: wrap;">
+                            <h3 class="heading-md" style="margin: 0;">Appointments</h3>
+                            <a
+                                href="{{ url_for('student.list_counsellors') }}"
+                                class="primary-btn"
+                                style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Book New Session
+                            </a>
+                        </div>
+
+                        {% if upcoming_appointments %}
+                        <div class="stack-sm">
+                            {% for appt in upcoming_appointments %}
+                            <div class="soft-card">
+                                <div class="row-between" style="gap: 10px; flex-wrap: wrap;">
+                                    <strong>
+                                        {% if appt.is_emergency %}
+                                        <span style="color:#c65c5c;">EMERGENCY</span>
+                                        {% endif %}
+                                        {{ appt.scheduled_time.strftime('%A, %B %d, %Y at %H:%M') }}
+                                    </strong>
+
+                                    <span class="text-muted">
+                                        {{ appt.session_type|title }} | {{ appt.status|title }}
+                                    </span>
+                                </div>
+
+                                <p class="text-body">With: {{ appt.counsellor.get_full_name() }}</p>
+
+                                {% if appt.session_type == 'physical' %}
+                                <p class="text-muted">Location: {{ appt.location }}</p>
+                                {% else %}
+                                <p class="text-muted">
+                                    <a href="{{ appt.online_link }}" target="_blank" class="text-link">Join Teams Meeting</a>
+                                </p>
+                                {% endif %}
+
+                                <div class="row" style="gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                                    {% if appt.status == 'completed' %}
+                                    <button type="button" class="primary-btn" onclick="openRatingModal({{ appt.id }})" style="padding:8px 14px; font-size:0.9rem;">
+                                        Rate Session
+                                    </button>
+                                    {% elif not appt.is_emergency %}
+                                    <button type="button" class="secondary-btn" onclick="cancelAppointment({{ appt.id }})" style="padding:8px 14px; font-size:0.9rem;">
+                                        Cancel
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No appointments to show.</p>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="stack-md">
+
+                    <!-- Wellness -->
+                    <div class="surface" style="padding: 28px;">
+                        <div class="stack-md">
+                            <h3 class="heading-md">Daily Wellness</h3>
+
+                            {% if student.get_latest_wellness_log() %}
+                                {% set latest = student.get_latest_wellness_log() %}
+                                <h2 class="heading-lg">{{ latest.calculate_wellness_score() }}/100</h2>
+                                <p class="text-muted">Last logged: {{ latest.log_date.strftime('%Y-%m-%d') }}</p>
+                            {% else %}
+                                <p class="text-muted">No wellness logs yet.</p>
+                            {% endif %}
+
+                            <div class="stack-sm">
+                                <a
+                                    href="{{ url_for('wellness.log_wellness') }}"
+                                    class="primary-btn"
+                                    style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                                >
+                                    Log Wellness
+                                </a>
+
+                                <a
+                                    href="{{ url_for('wellness.view_history') }}"
+                                    class="secondary-btn"
+                                    style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                                >
+                                    View History
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Counsellor -->
+                    <div class="surface" style="padding: 28px;">
+                        <div class="stack-md">
+                            <h3 class="heading-md">My Counsellor</h3>
+
+                            {% if primary_counsellor %}
+                            <div>
+                                <strong>{{ primary_counsellor.get_full_name() }}</strong>
+                                <p class="text-muted">{{ primary_counsellor.specialization or 'General Counselling' }}</p>
+                            </div>
+
+                            <form method="POST" action="{{ url_for('student.request_counsellor_change') }}" class="stack-sm">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <textarea name="reason" class="textarea-field" rows="2" placeholder="Optional: Why do you want to change counsellor?"></textarea>
+                                <button type="submit" class="secondary-btn btn-request-change" style="width: fit-content;">
+                                    Request Change
+                                </button>
+                            </form>
+                            {% else %}
+                            <p class="text-muted">No primary counsellor assigned.</p>
+                            <a
+                                href="{{ url_for('student.list_counsellors') }}"
+                                class="primary-btn"
+                                style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Book First Session
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Emergency -->
+                    <div class="soft-card" style="background: linear-gradient(135deg,#e07a7a,#c65c5c); color:white; padding: 28px;">
+                        <div class="stack-md">
+                            <h3 style="margin: 0;">Need Immediate Help?</h3>
+                            <p style="margin: 0;">If you're experiencing a mental health crisis, request an emergency session now.</p>
+                            <a
+                                href="{{ url_for('student.emergency_request') }}"
+                                class="secondary-btn btn-emergency-support"
+                                style="width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
+                            >
+                                Emergency Support
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: var(--radius-lg);">
+            <div class="row-between" style="padding:16px 20px;">
+                <h5>Cancel Appointment</h5>
+                <button type="button" class="secondary-btn" data-bs-dismiss="modal">Close</button>
+            </div>
+
+            <form method="POST" id="cancelForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="padding:20px;">
+                    <label class="text-body">Reason for cancellation (optional)</label>
+                    <textarea class="textarea-field" name="reason" rows="3"></textarea>
+                    <p class="text-muted">Appointments must be cancelled at least 24 hours in advance.</p>
+                </div>
+
+                <div style="padding:0 20px 20px;">
+                    <button type="submit" class="primary-btn">Confirm Cancellation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ratingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: var(--radius-lg);">
+            <div class="row-between" style="padding:16px 20px;">
+                <h5>Rate Counsellor</h5>
+                <button type="button" class="secondary-btn" data-bs-dismiss="modal">Close</button>
+            </div>
+
+            <form method="POST" id="ratingForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="padding:20px;" class="stack-md">
+
+                    <div class="input-group">
+                        <label class="text-body">Rating (1–5)</label>
+                        <select name="rating" class="select-field" required>
+                            <option value="">Select rating</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Very Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="text-body">Feedback</label>
+                        <textarea name="feedback" class="textarea-field" rows="3"></textarea>
+                    </div>
+
+                    <div class="row" style="gap:10px;">
+                        <input type="checkbox" name="anonymous" id="anonymous">
+                        <label for="anonymous" class="text-muted">Submit anonymously</label>
+                    </div>
+
+                </div>
+
+                <div style="padding:0 20px 20px;">
+                    <button type="submit" class="primary-btn">Submit Rating</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function cancelAppointment(appointmentId) {
+    document.getElementById('cancelForm').action = '/student/cancel/' + appointmentId;
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+function openRatingModal(appointmentId) {
+    document.getElementById('ratingForm').action = '/student/rate/' + appointmentId;
+    new bootstrap.Modal(document.getElementById('ratingModal')).show();
+}
+</script>
+{% endblock %}

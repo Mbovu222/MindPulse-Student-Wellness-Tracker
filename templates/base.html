@@ -1,0 +1,215 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Mental Wellness Tracker{% endblock %}</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Your design system -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        main.page-shell {
+            min-height: calc(100vh - 78px);
+            padding: 32px 0 48px;
+        }
+
+        .flash-stack {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .flash-message {
+            position: relative;
+            padding: 18px 52px 18px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-card);
+            font-weight: 700;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .flash-message.success {
+            background: rgba(215, 230, 216, 0.78);
+            border-color: rgba(126, 169, 138, 0.45);
+        }
+
+        .flash-message.danger,
+        .flash-message.error {
+            background: rgba(224, 122, 122, 0.12);
+            border-color: rgba(198, 92, 92, 0.35);
+        }
+
+        .flash-message.warning {
+            background: rgba(243, 217, 143, 0.28);
+            border-color: rgba(239, 207, 114, 0.55);
+        }
+
+        .flash-message.info {
+            background: rgba(206, 218, 244, 0.45);
+            border-color: rgba(158, 181, 222, 0.55);
+        }
+
+        .flash-close {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: var(--text-soft);
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .brand-link {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            font-size: 1.25rem;
+        }
+
+        .brand-link:hover {
+            color: var(--brand-primary-dark);
+        }
+
+        .mobile-nav-toggle {
+            display: none;
+            border: 1px solid var(--border-input);
+            background: #fff;
+            border-radius: 999px;
+            padding: 10px 14px;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .nav-collapse {
+            display: flex !important;
+            align-items: center;
+            justify-content: flex-end;
+            flex: 1;
+        }
+
+        .nav-collapse-inner {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .nav-links .nav-danger {
+            color: #c65c5c;
+        }
+
+        .nav-links .nav-danger:hover,
+        .nav-links .nav-danger.active {
+            color: #a94c4c;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-nav-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .nav-collapse {
+                width: 100%;
+            }
+
+            .nav-collapse-inner {
+                justify-content: center;
+            }
+
+            .navbar {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <nav class="navbar">
+            <a class="brand-link" href="{{ url_for('main.index') }}">Mind Pulse</a>
+
+            <button
+                class="mobile-nav-toggle navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                Menu
+            </button>
+
+            <div class="collapse navbar-collapse nav-collapse" id="navbarNav">
+                <div class="nav-collapse-inner">
+                    <div class="nav-links">
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.role == 'student' %}
+                                <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
+                                <a href="{{ url_for('student.list_counsellors') }}">Book Session</a>
+                                <a href="{{ url_for('student.emergency_request') }}" class="nav-danger">Emergency</a>
+                            {% elif current_user.role == 'counsellor' %}
+                                <a href="{{ url_for('counsellor.dashboard') }}">Dashboard</a>
+                                <a href="{{ url_for('counsellor.view_schedule') }}">Schedule</a>
+                            {% elif current_user.role == 'admin' %}
+                                <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                                <a href="{{ url_for('admin.manage_students') }}">Students</a>
+                                <a href="{{ url_for('admin.manage_counsellors') }}">Counsellors</a>
+                            {% endif %}
+
+                            <a href="{{ url_for('notifications_page') }}">Notifications</a>
+                            <a href="{{ url_for('auth.logout') }}">Logout</a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}">Login</a>
+                            <a href="{{ url_for('auth.register') }}">Register</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="page-shell">
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ 'danger' if category == 'error' else category }} alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="flash-close btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+
+</body>
+</html>

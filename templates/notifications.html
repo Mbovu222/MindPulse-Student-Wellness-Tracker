@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="stack-lg" style="max-width: 900px; margin: 0 auto;">
+
+            <div>
+                <h2 class="heading-lg">Notifications</h2>
+                <p class="text-muted">Stay updated with your latest activity and alerts.</p>
+            </div>
+
+            {% if notifications %}
+                <div class="stack-md">
+                    {% for n in notifications %}
+                    <div class="soft-card {% if not n.is_read %}calm{% endif %}" style="padding: 20px;">
+
+                        <div class="stack-sm">
+
+                            <div class="row-between" style="flex-wrap: wrap; gap: 10px;">
+                                <h3 class="heading-md" style="margin: 0;">
+                                    {{ n.title }}
+                                </h3>
+
+                                {% if not n.is_read %}
+                                <span
+                                    style="
+                                        padding: 6px 12px;
+                                        border-radius: 999px;
+                                        font-size: 0.8rem;
+                                        font-weight: 700;
+                                        color: white;
+                                        background: linear-gradient(90deg, #9eb5de, #7f9bce);
+                                    "
+                                >
+                                    New
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <p class="text-body" style="margin: 0;">
+                                {{ n.message }}
+                            </p>
+
+                            <p class="text-muted" style="margin: 0; font-size: 0.9rem;">
+                                {{ n.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            </p>
+
+                            {% if not n.is_read %}
+                            <form method="POST" action="{{ url_for('mark_notification_read_page', notification_id=n.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button
+                                    type="submit"
+                                    class="secondary-btn"
+                                    style="margin-top: 6px; padding: 8px 14px; font-size: 0.9rem;"
+                                >
+                                    Mark as Read
+                                </button>
+                            </form>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <div class="soft-card">
+                <p class="text-body" style="margin: 0;">
+                    No notifications yet.
+                </p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+{% endblock %}

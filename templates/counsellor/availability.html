@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background-image: url("{{ url_for('static', filename='images/bg-login-index.jpeg') }}");
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+.surface, .soft-card,
+.surface > *, .soft-card > * {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(2px);
+}
+.text-body, .heading-lg, .heading-md, .text-muted, .text-link {
+    color: #2c3e4e !important;
+}
+</style>
+<section class="section">
+    <div class="container">
+        <div style="max-width: 960px;">
+            <div class="stack-lg">
+
+                <div>
+                    <h2 class="heading-lg">Manage Availability</h2>
+                    <p class="text-muted">Set your recurring weekly hours or add availability for a specific date.</p>
+                </div>
+
+                <form method="POST" class="surface" style="padding: 28px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="stack-lg">
+                        <div class="grid-4" style="gap: 16px;">
+                            <div class="input-group">
+                                <label class="text-body" style="display: block; margin-bottom: 8px;">Day</label>
+                                <select name="day_of_week" class="select-field" required>
+                                    <option value="0">Monday</option>
+                                    <option value="1">Tuesday</option>
+                                    <option value="2">Wednesday</option>
+                                    <option value="3">Thursday</option>
+                                    <option value="4">Friday</option>
+                                    <option value="5">Saturday</option>
+                                    <option value="6">Sunday</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="text-body" style="display: block; margin-bottom: 8px;">Start Time</label>
+                                <input type="time" name="start_time" class="input-field" step="1800" required>
+                                <p class="text-muted" style="margin-top: 8px;">Use 00 or 30 minutes only.</p>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="text-body" style="display: block; margin-bottom: 8px;">End Time</label>
+                                <input type="time" name="end_time" class="input-field" step="1800" required>
+                                <p class="text-muted" style="margin-top: 8px;">Use 00 or 30 minutes only.</p>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="text-body" style="display: block; margin-bottom: 8px;">Specific Date (optional)</label>
+                                <input type="date" name="specific_date" class="input-field">
+                            </div>
+                        </div>
+
+                        <div class="soft-card" style="padding: 18px 20px;">
+                            <div class="row" style="align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    name="is_recurring"
+                                    id="is_recurring"
+                                    checked
+                                    style="width: 18px; height: 18px; margin-top: 2px; cursor: pointer;"
+                                >
+                                <div>
+                                    <label class="text-body" for="is_recurring" style="cursor: pointer; font-weight: 700;">
+                                        Recurring weekly availability
+                                    </label>
+                                    <p class="text-muted" style="margin: 6px 0 0;">
+                                        Leave checked for weekly recurring availability. Uncheck if this is for one specific date only.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="primary-btn">Add Availability</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="stack-md">
+                    <h3 class="heading-md">Current Schedule</h3>
+
+                    {% if availabilities %}
+                    <div class="stack-sm">
+                        {% for avail in availabilities %}
+                        <div class="surface" style="padding: 18px 20px;">
+                            <div class="row-between" style="gap: 16px; flex-wrap: wrap;">
+                                <div class="text-body" style="font-weight: 600;">
+                                    {% if avail.specific_date %}
+                                        <strong>{{ avail.specific_date.strftime('%Y-%m-%d') }}</strong>
+                                    {% else %}
+                                        <strong>{{ ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][avail.day_of_week] }}</strong>
+                                    {% endif %}
+
+                                    {{ avail.start_time.strftime('%H:%M') }} - {{ avail.end_time.strftime('%H:%M') }}
+
+                                    {% if avail.is_recurring %}
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            margin-left: 10px;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: white;
+                                            background: linear-gradient(90deg, #9eb5de, #7f9bce);
+                                        "
+                                    >
+                                        Recurring
+                                    </span>
+                                    {% else %}
+                                    <span
+                                        style="
+                                            display: inline-block;
+                                            margin-left: 10px;
+                                            padding: 6px 12px;
+                                            border-radius: 999px;
+                                            font-size: 0.85rem;
+                                            font-weight: 700;
+                                            color: white;
+                                            background: linear-gradient(90deg, #9aa5b1, #7f8a96);
+                                        "
+                                    >
+                                        Specific Date
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                                <form method="POST" action="{{ url_for('counsellor.delete_availability', availability_id=avail.id) }}" style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="secondary-btn" style="padding: 8px 16px; font-size: 0.9rem;">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="soft-card">
+                        <p class="text-body">No availability slots added yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
